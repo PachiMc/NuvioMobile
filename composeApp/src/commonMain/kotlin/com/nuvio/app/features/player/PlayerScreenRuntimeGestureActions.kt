@@ -67,6 +67,7 @@ internal fun PlayerScreenRuntime.lockPlayerControls() {
     renderedGestureFeedback = null
     showAudioModal = false
     showSubtitleModal = false
+    showPlaybackSpeedModal = false
     showVideoSettingsModal = false
     showStreamInfo = false
     showPartyPanel = false
@@ -276,14 +277,18 @@ internal fun PlayerScreenRuntime.cycleResizeMode() {
 
 internal fun PlayerScreenRuntime.cyclePlaybackSpeed() {
     if (partyBlocksControl()) return
-    val speeds = listOf(1f, 1.25f, 1.5f, 2f)
-    val current = playbackSnapshot.playbackSpeed
-    val next = speeds.firstOrNull { it > current + 0.01f } ?: speeds.first()
-    partyRateNudge = null
-    playerController?.setPlaybackSpeed(next)
-    publishPartyPlayback(rate = next)
-    showGestureMessage(formatPlaybackSpeedLabel(next))
+    val next = nextPlaybackSpeed(playbackSnapshot.playbackSpeed)
+    selectPlaybackSpeed(next)
     controlsVisible = true
+}
+
+internal fun PlayerScreenRuntime.selectPlaybackSpeed(speed: Float, showFeedback: Boolean = true) {
+    if (partyBlocksControl()) return
+    val clampedSpeed = clampPlaybackSpeed(speed)
+    partyRateNudge = null
+    playerController?.setPlaybackSpeed(clampedSpeed)
+    publishPartyPlayback(rate = clampedSpeed)
+    if (showFeedback) showGestureMessage(formatPlaybackSpeedLabel(clampedSpeed))
 }
 
 internal fun PlayerScreenRuntime.activateHoldToSpeed() {

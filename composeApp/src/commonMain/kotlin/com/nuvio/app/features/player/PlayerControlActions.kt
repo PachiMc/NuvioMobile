@@ -120,6 +120,7 @@ internal fun PlayerControlActions(
     onChaptersClick: (() -> Unit)?,
     onNextEpisodeClick: (() -> Unit)?,
     onSpeedClick: () -> Unit,
+    onSpeedLongClick: (() -> Unit)? = null,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
     onOpenInExternalPlayer: (() -> Unit)?,
@@ -138,6 +139,7 @@ internal fun PlayerControlActions(
         onChaptersClick = onChaptersClick,
         onNextEpisodeClick = onNextEpisodeClick,
         onSpeedClick = onSpeedClick,
+        onSpeedLongClick = onSpeedLongClick,
         onResizeModeClick = onResizeModeClick,
         onVideoSettingsClick = onVideoSettingsClick,
         onOpenInExternalPlayer = onOpenInExternalPlayer,
@@ -273,6 +275,7 @@ internal fun playerControlActions(
     onChaptersClick: (() -> Unit)?,
     onNextEpisodeClick: (() -> Unit)?,
     onSpeedClick: () -> Unit,
+    onSpeedLongClick: (() -> Unit)? = null,
     onResizeModeClick: () -> Unit,
     onVideoSettingsClick: (() -> Unit)?,
     onOpenInExternalPlayer: (() -> Unit)?,
@@ -317,6 +320,7 @@ internal fun playerControlActions(
         PlayerControlAction(
             "${stringResource(Res.string.compose_player_speed)} ${formatPlaybackSpeedLabel(playbackSnapshot.playbackSpeed)}",
             onSpeedClick, icon = Icons.Rounded.Speed,
+            onLongClick = onSpeedLongClick,
         ),
         PlayerControlAction(
             stringResource(resizeMode.labelRes), onResizeModeClick,

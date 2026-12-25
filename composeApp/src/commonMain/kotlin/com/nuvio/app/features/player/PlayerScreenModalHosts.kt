@@ -63,6 +63,11 @@ internal fun PlayerScreenModalHosts(
     playerSettings: PlayerSettingsUiState,
     onVideoSettingsChanged: () -> Unit,
     onVideoSettingsModalDismissed: () -> Unit,
+    showPlaybackSpeedModal: Boolean,
+    currentPlaybackSpeed: Float,
+    onPlaybackSpeedSelected: (Float) -> Unit,
+    onCustomPlaybackSpeedChanged: (Float) -> Unit,
+    onPlaybackSpeedModalDismissed: () -> Unit,
     showSourcesPanel: Boolean,
     sourceStreamsState: StreamsUiState,
     contentTitle: String,
@@ -181,6 +186,14 @@ internal fun PlayerScreenModalHosts(
         settings = playerSettings,
         onSettingsChanged = onVideoSettingsChanged,
         onDismiss = onVideoSettingsModalDismissed,
+    )
+
+    PlaybackSpeedModal(
+        visible = showPlaybackSpeedModal,
+        currentSpeed = currentPlaybackSpeed,
+        onPresetSelected = onPlaybackSpeedSelected,
+        onCustomSpeedChanged = onCustomPlaybackSpeedChanged,
+        onDismiss = onPlaybackSpeedModalDismissed,
     )
 
     PlayerSourcesPanel(

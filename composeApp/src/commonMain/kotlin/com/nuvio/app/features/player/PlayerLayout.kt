@@ -21,6 +21,7 @@ import nuvio.composeapp.generated.resources.compose_player_resize_fit
 import nuvio.composeapp.generated.resources.compose_player_resize_zoom
 import org.jetbrains.compose.resources.StringResource
 import kotlin.math.max
+import kotlin.math.roundToInt
 
 internal data class PlayerLayoutMetrics(
     val horizontalPadding: Dp,
@@ -173,6 +174,12 @@ internal fun formatPlaybackRuntime(positionMs: Long, durationMs: Long, showRemai
     }
 
 internal fun formatPlaybackSpeedLabel(speed: Float): String {
-    val normalized = speed.toString().trimEnd('0').trimEnd('.')
-    return "${normalized}x"
+    val hundredths = (speed * 100f).roundToInt().coerceAtLeast(0)
+    val whole = hundredths / 100
+    val fraction = hundredths % 100
+    return when {
+        fraction == 0 -> "${whole}x"
+        fraction % 10 == 0 -> "$whole.${fraction / 10}x"
+        else -> "$whole.${fraction.toString().padStart(2, '0')}x"
+    }
 }

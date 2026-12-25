@@ -449,6 +449,60 @@ class PlayerScreenRuntimeStateTest {
         assertNull(runtime.activeSubtitleExtras?.videoHash, "Old hash must not carry over")
     }
 
+    @Test
+    fun speedCycleAndCustomSelectionReachControllerClamped() = runTest {
+        val speeds = mutableListOf<Float>()
+        val runtime = PlayerScreenRuntime(testPlayerScreenArgs()).apply {
+            scope = backgroundScope
+            playerController = RecordingSpeedController(speeds)
+            playbackSnapshot = PlayerPlaybackSnapshot(isLoading = false, isPlaying = true, playbackSpeed = 2f)
+        }
+
+        runtime.cyclePlaybackSpeed()
+        runtime.playbackSnapshot = runtime.playbackSnapshot.copy(playbackSpeed = 2.5f)
+        runtime.cyclePlaybackSpeed()
+        runtime.playbackSnapshot = runtime.playbackSnapshot.copy(playbackSpeed = 3f)
+        runtime.cyclePlaybackSpeed()
+        runtime.playbackSnapshot = runtime.playbackSnapshot.copy(playbackSpeed = 4f)
+        runtime.cyclePlaybackSpeed()
+        runtime.selectPlaybackSpeed(8f, showFeedback = false)
+        runtime.selectPlaybackSpeed(0.1f, showFeedback = false)
+        runtime.selectPlaybackSpeed(2.35f, showFeedback = false)
+
+        assertEquals(listOf(2.5f, 3f, 4f, 1f, 4f, 0.25f, 2.35f), speeds)
+    }
+
+    @Test
+    fun playbackSpeedModalCountsAsOpenPanelAndClosesOnLock() {
+        val runtime = PlayerScreenRuntime(testPlayerScreenArgs())
+        runtime.showPlaybackSpeedModal = true
+        assertTrue(runtime.isPanelOpen)
+
+        runtime.lockPlayerControls()
+
+        assertFalse(runtime.showPlaybackSpeedModal)
+        assertFalse(runtime.isPanelOpen)
+    }
+
+    private class RecordingSpeedController(private val speeds: MutableList<Float>) : PlayerEngineController {
+        override fun play() = Unit
+        override fun pause() = Unit
+        override fun seekTo(positionMs: Long) = Unit
+        override fun seekBy(offsetMs: Long) = Unit
+        override fun retry() = Unit
+        override fun setPlaybackSpeed(speed: Float) {
+            speeds += speed
+        }
+        override fun getAudioTracks(): List<AudioTrack> = emptyList()
+        override fun getSubtitleTracks(): List<SubtitleTrack> = emptyList()
+        override fun applyAudioLanguagePreferences(languages: List<String>) = Unit
+        override fun selectAudioTrack(index: Int) = Unit
+        override fun selectSubtitleTrack(index: Int) = Unit
+        override fun setSubtitleUri(url: String) = Unit
+        override fun clearExternalSubtitle() = Unit
+        override fun clearExternalSubtitleAndSelect(trackIndex: Int) = Unit
+    }
+
     private fun testPlayerScreenArgs(subtitleExtras: SubtitleRequestExtras? = null) = PlayerScreenArgs(
         profileId = 1,
         title = "Title",

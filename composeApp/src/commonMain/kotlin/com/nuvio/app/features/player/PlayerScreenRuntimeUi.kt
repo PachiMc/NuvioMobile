@@ -448,6 +448,12 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             onSeekForward = { seekBy(10_000L) },
             onResizeModeClick = { cycleResizeMode() },
             onSpeedClick = { cyclePlaybackSpeed() },
+            onSpeedLongClick = {
+                if (!partyBlocksControl()) {
+                    controlsVisible = true
+                    showPlaybackSpeedModal = true
+                }
+            },
             onSubtitleClick = {
                 refreshTracks()
                 showSubtitleModal = true
@@ -748,6 +754,21 @@ private fun PlayerScreenRuntime.RenderPlayerModals(displayedPositionMs: Long) {
             playerController?.configureIosVideoOutput(PlayerSettingsRepository.uiState.value)
         },
         onVideoSettingsModalDismissed = { showVideoSettingsModal = false },
+        showPlaybackSpeedModal = showPlaybackSpeedModal,
+        currentPlaybackSpeed = playbackSnapshot.playbackSpeed,
+        onPlaybackSpeedSelected = { speed ->
+            selectPlaybackSpeed(speed)
+            showPlaybackSpeedModal = false
+            controlsVisible = true
+        },
+        onCustomPlaybackSpeedChanged = { speed ->
+            selectPlaybackSpeed(speed, showFeedback = false)
+            controlsVisible = true
+        },
+        onPlaybackSpeedModalDismissed = {
+            showPlaybackSpeedModal = false
+            controlsVisible = true
+        },
         showSourcesPanel = showSourcesPanel,
         sourceStreamsState = sourceStreamsState,
         contentTitle = title,
